@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>VitalTrack – Admin</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --sidebar: #121826;
+      --sidebar-active: rgba(40,189,134,.16);
+      --primary: #28bd86;
+      --primary-dark: #179167;
+      --bg: #edf0f3;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #8b95a5;
+      --danger: #e74c3c;
+      --radius-lg: 16px;
+    }
+    body.dark {
+      --sidebar: #0f172a;
+      --sidebar-active: rgba(40,189,134,.15);
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: background .2s, color .2s; }
+    .layout { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 250px; background: var(--sidebar);
+      display: flex; flex-direction: column; color: #fff;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .s-header { padding: 18px 20px 10px; display: flex; gap: 10px; align-items: center; }
+    .logo-circle { width: 36px; height: 36px; border-radius: 14px; background: linear-gradient(150deg, #28bd86, #9ce9c6); display: grid; place-items: center; }
+    .menu { list-style: none; padding: 12px 10px 0 10px; margin: 0; flex: 1; }
+    .menu button {
+      width: 100%; border: none; background: transparent; color: #c7d0df;
+      display: flex; gap: 10px; align-items: center; padding: 9px 12px;
+      border-radius: 10px; margin-bottom: 4px; cursor: pointer;
+    }
+    .menu button.active { background: var(--sidebar-active); color: #fff; }
+    .logout { padding: 12px 10px 20px; }
+    .logout button {
+      width: 100%; background: rgba(255,255,255,.06); border: none; color: #fff;
+      padding: 8px 0; border-radius: 10px; cursor: pointer;
+      display:flex; gap:8px; align-items:center; justify-content:center;
+    }
+
+    /* CONTENT */
+    .content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 56px; background: var(--card);
+      border-bottom: 1px solid rgba(15,23,42,.05);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px 0 20px; gap: 10px;
+    }
+    body.dark .topbar { border-color: rgba(255,255,255,.03); }
+    .search {
+      background: rgba(242,243,245,.7);
+      border-radius: 999px;
+      padding: 4px 10px; display:flex; align-items:center; gap:6px;
+    }
+    body.dark .search { background: rgba(15,23,42,.4); }
+    .search input { border: none; background: transparent; outline: none; color: inherit; }
+    .user { display:flex; gap:10px; align-items:center; }
+    .user-pic { width: 30px; height: 30px; border-radius: 999px; background: #28bd86; }
+    .user small { display:block; font-size:.6rem; color: var(--muted); }
+
+    .main { padding: 18px 20px 30px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* DASH */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 16px; }
+    .card {
+      background: radial-gradient(circle at top, rgba(255,255,255,.9) 0%, var(--card) 100%);
+      border-radius: 16px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 20px 24px rgba(15,23,42,.03);
+    }
+    body.dark .card { box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+    .card-title { font-size: .72rem; color: var(--muted); display:flex; justify-content:space-between; align-items:center; }
+    .tag { background: rgba(40,189,134,.12); color: #179167; font-size: .6rem; padding: 2px 6px; border-radius: 999px; }
+    .card-value { font-size: 1.55rem; font-weight: 700; margin: 6px 0 2px; }
+
+    .panel {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 20px 24px rgba(15,23,42,.02);
+      padding: 14px 14px;
+      margin-top: 6px;
+    }
+    body.dark .panel { box-shadow: 0 10px 25px rgba(0,0,0,.25); }
+    .panel-header { display:flex; justify-content: space-between; align-items:center; margin-bottom: 10px; }
+    .panel-header h2 { font-size: .9rem; margin: 0; }
+    .btn-primary {
+      background: var(--primary); border: none; color: #fff;
+      padding: 5px 10px; border-radius: 8px; font-size: .7rem; cursor: pointer;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 6px 3px; font-size: .7rem; }
+    th { color: var(--muted); border-bottom: 1px solid rgba(0,0,0,.04); }
+    body.dark th { border-color: rgba(255,255,255,.03); }
+    tr:hover { background: rgba(0,0,0,.015); }
+    body.dark tr:hover { background: rgba(255,255,255,.03); }
+    .pill { background: rgba(40,189,134,.1); color: #179167; font-size: .6rem; padding: 2px 6px; border-radius: 999px; }
+    .pill.warn { background: rgba(230,126,34,.12); color: #c06010; }
+
+    .inline-form { display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 10px; }
+    .inline-form input, .inline-form select {
+      padding: 5px 8px; border-radius: 6px;
+      border: 1px solid rgba(0,0,0,.05); font-size: .7rem; background: rgba(255,255,255,.8);
+    }
+    body.dark .inline-form input,
+    body.dark .inline-form select {
+      background: rgba(15,23,42,.3); border: 1px solid rgba(255,255,255,.05); color: inherit;
+    }
+
+    .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    @media (max-width: 1050px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chat-box { max-height: 180px; overflow-y: auto; }
+    .msg { background: #edf0f3; padding: 5px 8px; border-radius: 8px; font-size: .7rem; margin-bottom: 6px; }
+    body.dark .msg { background: rgba(15,23,42,.4); }
+    .msg.me { background: rgba(40,189,134,.12); }
+
+    .two-cols { display:grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+
+    /* PERFIL */
+    .profile-wrap {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px){
+      .profile-wrap { grid-template-columns: 1fr; }
+    }
+    .profile-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      text-align: center;
+    }
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, #28bd86 0%, #157357 100%);
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 2.2rem;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-row {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; justify-content: center;
+    }
+    .small-badge {
+      background: rgba(40,189,134,.1);
+      color: #179167;
+      font-size: .6rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .switch {
+      display:flex; align-items:center; gap:6px; font-size:.75rem; justify-content:center; margin-top:12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="s-header">
+        <div class="logo-circle"><i class="ri-heart-pulse-line" style="color:#fff;"></i></div>
+        <div>
+          <strong>VitalTrack</strong><br>
+          <small style="color:#acb5c5;">Administrador</small>
+        </div>
+      </div>
+      <ul class="menu">
+        <li><button class="active" onclick="showSec('dash', this)"><i class="ri-dashboard-line"></i>Dashboard</button></li>
+        <li><button onclick="showSec('usuarios', this)"><i class="ri-team-line"></i>Usuarios</button></li>
+        <li><button onclick="showSec('rutinas', this)"><i class="ri-dumbbell-line"></i>Rutinas</button></li>
+        <li><button onclick="showSec('alimento', this)"><i class="ri-restaurant-line"></i>Alimentación</button></li>
+        <li><button onclick="showSec('asist', this)"><i class="ri-calendar-check-line"></i>Asistencias</button></li>
+        <li><button onclick="showSec('membresias', this)"><i class="ri-bank-card-line"></i>Membresías</button></li>
+        <li><button onclick="showSec('reportes', this)"><i class="ri-bar-chart-2-line"></i>Reportes</button></li>
+        <li><button onclick="showSec('perfil', this)"><i class="ri-user-settings-line"></i>Perfil</button></li>
+        <li><button onclick="showSec('chat', this)"><i class="ri-message-2-line"></i>Chat</button></li>
+      </ul>
+      <div class="logout">
+        <button onclick="location.href='login.html'"><i class="ri-logout-box-r-line"></i>Salir</button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <div class="search">
+          <i class="ri-search-line" style="color:#6b7380;"></i>
+          <input type="text" placeholder="Buscar en el sistema...">
+        </div>
+        <div class="user">
+          <div class="user-pic" id="top-avatar"></div>
+          <div>
+            Admin Central
+            <small>admin@vitaltrack.com</small>
+          </div>
+          <i class="ri-notification-2-line" style="color:#7a8;"></i>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- DASH -->
+        <section id="dash" class="section active">
+          <div class="cards" id="dash-cards"></div>
+
+          <div class="charts-grid" style="margin-top:14px;">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Usuarios activos por semana</h2>
+                <small style="color:var(--muted);">demo</small>
+              </div>
+              <canvas id="chartUsuarios" height="140" style="max-width:100%;"></canvas>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Distribución de roles</h2>
+              </div>
+              <canvas id="chartRoles" height="140" style="max-width:100%;"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Usuarios recientes</h2>
+              <small style="color:var(--muted);">últimas altas</small>
+            </div>
+            <table>
+              <thead><tr><th>Nombre</th><th>Rol</th><th>Correo</th></tr></thead>
+              <tbody id="dash-users-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- USUARIOS -->
+        <section id="usuarios" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Gestión de usuarios</h2>
+              <small style="color:var(--muted);">crear / borrar</small>
+            </div>
+            <form class="inline-form" onsubmit="addUser(event)">
+              <input type="text" id="u-name" placeholder="Nombre" required>
+              <input type="email" id="u-mail" placeholder="Correo" required>
+              <select id="u-role">
+                <option value="cliente">Cliente</option>
+                <option value="entrenador">Entrenador</option>
+                <option value="administrador">Administrador</option>
+              </select>
+              <button class="btn-primary" type="submit">Agregar</button>
+            </form>
+            <table>
+              <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th></th></tr></thead>
+              <tbody id="users-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- RUTINAS -->
+        <section id="rutinas" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Rutinas del centro</h2>
+              <small style="color:var(--muted);">asignadas por entrenadores</small>
+            </div>
+            <form class="inline-form" onsubmit="addRoutine(event)">
+              <input type="text" id="r-name" placeholder="Nombre de rutina" required>
+              <select id="r-type"><option>Fuerza</option><option>Cardio</option><option>Funcional</option></select>
+              <input type="number" id="r-time" placeholder="Duración (min)">
+              <button class="btn-primary" type="submit">Crear</button>
+            </form>
+            <table>
+              <thead><tr><th>Rutina</th><th>Tipo</th><th>Duración</th><th></th></tr></thead>
+              <tbody id="routines-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ALIMENTACIÓN -->
+        <section id="alimento" class="section">
+          <div class="panel">
+            <div class="panel-header"><h2>Planes de alimentación</h2></div>
+            <p style="font-size:.7rem;color:var(--muted);">Este módulo puede ligarse a tus usuarios reales.</p>
+            <table>
+              <thead><tr><th>Usuario</th><th>Meta kcal</th><th>Consumido</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>Juan</td><td>2000</td><td>1850</td><td><span class="pill">Ok</span></td></tr>
+                <tr><td>Carla</td><td>1600</td><td>2400</td><td><span class="pill warn">Excedido</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ASISTENCIAS -->
+        <section id="asist" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Registro de asistencias</h2>
+              <small style="color:var(--muted);">marca qué usuario vino hoy</small>
+            </div>
+            <form class="inline-form" onsubmit="addAttendance(event)">
+              <select id="a-user"></select>
+              <input type="date" id="a-date">
+              <button class="btn-primary" type="submit">Registrar</button>
+            </form>
+            <table>
+              <thead><tr><th>Usuario</th><th>Fecha</th></tr></thead>
+              <tbody id="a-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- MEMBRESÍAS -->
+        <section id="membresias" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Membresías</h2>
+              <small style="color:var(--muted);">control de pagos</small>
+            </div>
+            <table>
+              <thead><tr><th>Usuario</th><th>Plan</th><th>Vence</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>Juan Pérez</td><td>Mensual</td><td>30/11/2025</td><td><span class="pill">Al día</span></td></tr>
+                <tr><td>Carla Ruiz</td><td>Trimestral</td><td>15/11/2025</td><td><span class="pill warn">Por vencer</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- REPORTES -->
+        <section id="reportes" class="section">
+          <div class="panel-header"><h2>Reportes</h2><small style="color:var(--muted);">summary</small></div>
+          <div class="two-cols">
+            <div class="panel">
+              <h3 style="margin:0 0 8px;font-size:.8rem;">Reporte de usuarios</h3>
+              <p style="font-size:.7rem;">Total de usuarios: <span id="rep-total"></span></p>
+              <p style="font-size:.7rem;">Clientes: <span id="rep-cliente"></span></p>
+              <p style="font-size:.7rem;">Entrenadores: <span id="rep-entrenador"></span></p>
+              <p style="font-size:.7rem;">Administradores: <span id="rep-admin"></span></p>
+            </div>
+            <div class="panel">
+              <h3 style="margin:0 0 8px;font-size:.8rem;">Reporte de rutinas</h3>
+              <p style="font-size:.7rem;">Total rutinas: <span id="rep-rutinas"></span></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PERFIL -->
+        <section id="perfil" class="section">
+          <div class="profile-wrap">
+            <div class="profile-card">
+              <div class="avatar" id="avatar-preview">
+                <i class="ri-user-3-line"></i>
+              </div>
+              <h3 style="margin:0;">Admin Central</h3>
+              <p style="margin:2px 0 0; font-size:.7rem;color:var(--muted);">Administrador general</p>
+              <div class="badge-row">
+                <span class="small-badge">Gimnasio</span>
+                <span class="small-badge">Centro de salud</span>
+              </div>
+              <input type="file" id="avatar-input" accept="image/*" style="display:none;" />
+              <button class="btn-primary" style="margin-top:12px;" onclick="document.getElementById('avatar-input').click()">Subir foto</button>
+              <div class="switch">
+                <input type="checkbox" id="dark-toggle" onchange="toggleTheme()">
+                <label for="dark-toggle">Modo oscuro</label>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Datos de perfil</h2>
+                <small style="color:var(--muted);">edición básica</small>
+              </div>
+              <div class="inline-form">
+                <input type="text" id="p-name" placeholder="Nombre" value="Admin Central">
+                <input type="email" id="p-mail" placeholder="Correo" value="admin@vitaltrack.com">
+              </div>
+              <p style="font-size:.7rem;color:var(--muted);margin-top:4px;">(Solo visual en esta demo)</p>
+              <div class="two-cols" style="margin-top:14px;">
+                <div class="card" style="padding:10px;">
+                  <div class="card-title">Último acceso</div>
+                  <div class="card-value" style="font-size:1rem;">05/11/2025</div>
+                </div>
+                <div class="card" style="padding:10px;">
+                  <div class="card-title">Centro asignado</div>
+                  <div class="card-value" style="font-size:1rem;">Mérida</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAT -->
+        <section id="chat" class="section">
+          <div class="panel">
+            <div class="panel-header"><h2>Chat interno</h2></div>
+            <div class="chat-box" id="chatBox">
+              <div class="msg">Entrenador Luis: ya subí la rutina de Carla.</div>
+              <div class="msg me">Admin: perfecto, gracias.</div>
+            </div>
+            <form class="inline-form" onsubmit="sendMsg(event)">
+              <input type="text" id="msgTxt" placeholder="Escribe un mensaje..." style="flex:1;">
+              <button class="btn-primary" type="submit">Enviar</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // ==== THEME ====
+    function applyTheme() {
+      const saved = localStorage.getItem('vt_theme') || 'light';
+      if (saved === 'dark') {
+        document.body.classList.add('dark');
+      }
+    }
+    function toggleTheme() {
+      const isDark = document.getElementById('dark-toggle').checked;
+      if (isDark) {
+        document.body.classList.add('dark');
+        localStorage.setItem('vt_theme','dark');
+      } else {
+        document.body.classList.remove('dark');
+        localStorage.setItem('vt_theme','light');
+      }
+    }
+
+    // ==== STORAGE ====
+    function getUsers(){ return JSON.parse(localStorage.getItem('vt_users') || '[]'); }
+    function setUsers(arr){ localStorage.setItem('vt_users', JSON.stringify(arr)); }
+    function getRoutines(){ return JSON.parse(localStorage.getItem('vt_routines') || '[]'); }
+    function setRoutines(arr){ localStorage.setItem('vt_routines', JSON.stringify(arr)); }
+    function getAttendance(){ return JSON.parse(localStorage.getItem('vt_attendance') || '[]'); }
+    function setAttendance(a){ localStorage.setItem('vt_attendance', JSON.stringify(a)); }
+    function getAvatar(){ return localStorage.getItem('vt_admin_avatar') || ''; }
+
+    // ==== NAV ====
+    function showSec(id, btn){
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (id === 'asist') fillAttendanceSelect();
+      if (id === 'reportes') fillReports();
+      if (id === 'perfil') {
+        const dt = document.getElementById('dark-toggle');
+        dt.checked = document.body.classList.contains('dark');
+      }
+    }
+
+    // ==== USERS ====
+    function addUser(e){
+      e.preventDefault();
+      const name = document.getElementById('u-name').value.trim();
+      const mail = document.getElementById('u-mail').value.trim();
+      const role = document.getElementById('u-role').value;
+      if(!name || !mail) return;
+      const users = getUsers();
+      users.push({name, mail, role});
+      setUsers(users);
+      document.getElementById('u-name').value = '';
+      document.getElementById('u-mail').value = '';
+      renderUsers();
+      renderDash();
+      alert('Usuario agregado');
+    }
+    function deleteUser(index){
+      const users = getUsers();
+      users.splice(index,1);
+      setUsers(users);
+      renderUsers();
+      renderDash();
+    }
+    function renderUsers(){
+      const tbody = document.getElementById('users-table');
+      tbody.innerHTML = '';
+      const users = getUsers();
+      users.forEach((u, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${u.name}</td><td>${u.mail}</td><td>${u.role}</td>
+          <td><button class="btn-primary" style="background:var(--danger)" onclick="deleteUser(${i})">Borrar</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==== DASH & CHART UPDATE ====
+    let chartUsers = null;
+    let chartRoles = null;
+
+    function initCharts() {
+      const ctx1 = document.getElementById('chartUsuarios');
+      const ctx2 = document.getElementById('chartRoles');
+
+      if (ctx1) {
+        chartUsers = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+            datasets: [{
+              label: 'Usuarios activos',
+              data: [120, 140, 135, 150, 165, 158, 172],
+              borderColor: '#28bd86',
+              backgroundColor: 'rgba(40,189,134,.15)',
+              tension: .35,
+              fill: true,
+              pointRadius: 3
+            }]
+          },
+          options: { plugins: { legend: { display: false } } }
+        });
+      }
+
+      if (ctx2) {
+        chartRoles = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['Clientes','Entrenadores','Administradores'],
+            datasets: [{
+              data: [1,1,1],  // luego lo actualizamos
+              backgroundColor: ['#28bd86', '#1f8aff', '#ffc542']
+            }]
+          },
+          options: {
+            plugins: { legend: { position: 'bottom' } },
+            cutout: '60%'
+          }
+        });
+      } else {
+        console.warn('No se encontró el canvas de roles');
+      }
+    }
+
+    function renderDash(){
+      const users = getUsers();
+      const dashCards = document.getElementById('dash-cards');
+      const total = users.length;
+      const entrenadores = users.filter(u=>u.role==='entrenador').length;
+      const admins = users.filter(u=>u.role==='administrador').length;
+      const clientes = users.filter(u=>u.role==='cliente').length;
+
+      dashCards.innerHTML = `
+        <div class="card">
+          <div class="card-title">Usuarios totales <span class="tag">actual</span></div>
+          <div class="card-value">${total}</div>
+          <small>Registrados en el sistema</small>
+        </div>
+        <div class="card">
+          <div class="card-title">Entrenadores</div>
+          <div class="card-value">${entrenadores}</div>
+          <small>Activos</small>
+        </div>
+        <div class="card">
+          <div class="card-title">Administradores</div>
+          <div class="card-value">${admins}</div>
+          <small>Control del sistema</small>
+        </div>
+        <div class="card">
+          <div class="card-title">Clientes</div>
+          <div class="card-value">${clientes}</div>
+          <small>Usuarios finales</small>
+        </div>
+      `;
+
+      const dashBody = document.getElementById('dash-users-body');
+      dashBody.innerHTML = '';
+      users.slice(-5).reverse().forEach(u=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${u.name}</td><td>${u.role}</td><td>${u.mail}</td>`;
+        dashBody.appendChild(tr);
+      });
+
+      // actualizar dona SOLO si existe
+      if (chartRoles) {
+        chartRoles.data.datasets[0].data = [clientes, entrenadores, admins];
+        chartRoles.update();
+      }
+    }
+
+    // ==== RUTINAS ====
+    function addRoutine(e){
+      e.preventDefault();
+      const name = document.getElementById('r-name').value.trim();
+      const type = document.getElementById('r-type').value;
+      const time = document.getElementById('r-time').value;
+      if(!name) return;
+      const arr = getRoutines();
+      arr.push({name, type, time});
+      setRoutines(arr);
+      document.getElementById('r-name').value = '';
+      document.getElementById('r-time').value = '';
+      renderRoutines();
+      fillReports();
+    }
+    function deleteRoutine(i){
+      const arr = getRoutines();
+      arr.splice(i,1);
+      setRoutines(arr);
+      renderRoutines();
+      fillReports();
+    }
+    function renderRoutines(){
+      const tbody = document.getElementById('routines-table');
+      tbody.innerHTML = '';
+      const arr = getRoutines();
+      arr.forEach((r,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.name}</td><td>${r.type}</td><td>${r.time||'-'}</td>
+          <td><button class="btn-primary" style="background:var(--danger)" onclick="deleteRoutine(${i})">Borrar</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==== ASISTENCIAS ====
+    function fillAttendanceSelect(){
+      const sel = document.getElementById('a-user');
+      sel.innerHTML = '';
+      const users = getUsers();
+      users.forEach(u=>{
+        const opt = document.createElement('option');
+        opt.value = u.name;
+        opt.textContent = u.name;
+        sel.appendChild(opt);
+      });
+    }
+    function addAttendance(e){
+      e.preventDefault();
+      const user = document.getElementById('a-user').value;
+      const date = document.getElementById('a-date').value || new Date().toISOString().slice(0,10);
+      const list = getAttendance();
+      list.push({user, date});
+      setAttendance(list);
+      renderAttendance();
+    }
+    function renderAttendance(){
+      const tbody = document.getElementById('a-table');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      const list = getAttendance();
+      list.slice().reverse().forEach(a=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${a.user}</td><td>${a.date}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==== REPORTES ====
+    function fillReports(){
+      const users = getUsers();
+      document.getElementById('rep-total').textContent = users.length;
+      document.getElementById('rep-cliente').textContent = users.filter(u=>u.role==='cliente').length;
+      document.getElementById('rep-entrenador').textContent = users.filter(u=>u.role==='entrenador').length;
+      document.getElementById('rep-admin').textContent = users.filter(u=>u.role==='administrador').length;
+      document.getElementById('rep-rutinas').textContent = getRoutines().length;
+    }
+
+    // ==== CHAT ====
+    function sendMsg(e){
+      e.preventDefault();
+      const input = document.getElementById('msgTxt');
+      if (!input.value.trim()) return;
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'msg me';
+      div.textContent = 'Admin: ' + input.value;
+      box.appendChild(div);
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ==== AVATAR ====
+    function loadAvatar(){
+      const saved = getAvatar();
+      const prev = document.getElementById('avatar-preview');
+      const top = document.getElementById('top-avatar');
+      if (saved) {
+        prev.innerHTML = `<img src="${saved}" alt="avatar">`;
+        top.style.backgroundImage = `url(${saved})`;
+        top.style.backgroundSize = 'cover';
+        top.textContent = '';
+      }
+    }
+    const avatarInput = document.getElementById('avatar-input');
+    if (avatarInput) {
+      avatarInput.addEventListener('change', function(e){
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev){
+          const dataUrl = ev.target.result;
+          localStorage.setItem('vt_admin_avatar', dataUrl);
+          loadAvatar();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==== INIT ====
+    (function init(){
+      applyTheme();
+      // datos iniciales
+      if (!localStorage.getItem('vt_users')) {
+        setUsers([
+          {name:'Juan Pérez', mail:'juan@correo.com', role:'cliente'},
+          {name:'María Gómez', mail:'maria@correo.com', role:'entrenador'},
+          {name:'Admin Central', mail:'admin@vitaltrack.com', role:'administrador'}
+        ]);
+      }
+      // 1. crear gráficas
+      initCharts();
+      // 2. renderizar cosas que dependen de datos
+      renderUsers();
+      renderDash();
+      renderRoutines();
+      renderAttendance();
+      fillReports();
+      loadAvatar();
+    })();
+  </script>
+</body>
+</html>

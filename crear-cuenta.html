@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>VitalTrack | Crear cuenta</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --verde: #2ecc71;
+      --verde-oscuro: #27ae60;
+      --fondo: #f7f9f9;
+      --texto: #2c3e50;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: #f7f9f9;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .box {
+      background: #fff;
+      width: 420px;
+      padding: 26px 26px 32px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.04);
+    }
+    h2 { margin: 0 0 8px; color: var(--texto); }
+    p { margin: 0 0 10px; color: #7f8c8d; font-size: .8rem; }
+    .input-group { margin-bottom: 10px; }
+    label { display:block; font-size:.75rem; color:#7f8c8d; margin-bottom:4px; }
+    input, select {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(0,0,0,.06); outline: none;
+    }
+    .terms {
+      display: flex; gap: 8px; align-items: flex-start;
+      font-size: .7rem; color: #7f8c8d; margin-top: 6px;
+    }
+    .btn {
+      width: 100%; margin-top: 16px; background: var(--verde-oscuro);
+      border: none; color: #fff; padding: 9px 0; border-radius: 10px;
+      cursor: pointer; font-weight: 600;
+    }
+    .back {
+      margin-top: 10px; text-align: center; font-size: .7rem;
+    }
+    .back a {
+      color: #27ae60; text-decoration: none;
+    }
+    .error {
+      display: none; color: #e74c3c; font-size: .7rem; margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Crear cuenta</h2>
+    <p>Registra un nuevo acceso al sistema VitalTrack.</p>
+
+    <form onsubmit="return crearCuenta(event)">
+      <div class="input-group">
+        <label>Nombre completo</label>
+        <input type="text" required placeholder="Ej. Omar Oswaldo">
+      </div>
+      <div class="input-group">
+        <label>Correo</label>
+        <input type="email" required placeholder="usuario@correo.com">
+      </div>
+      <div class="input-group">
+        <label>Contraseña</label>
+        <input type="password" required minlength="6" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="input-group">
+        <label>Rol</label>
+        <select id="rol">
+          <option value="entrenador">Entrenador</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+
+      <div class="terms">
+        <input type="checkbox" id="acepto">
+        <label for="acepto">
+          Acepto los <a href="terminos.html" target="_blank">términos y condiciones</a> del sistema y la privacidad de datos.
+        </label>
+      </div>
+      <div class="error" id="error">Debes aceptar los términos y condiciones.</div>
+
+      <button class="btn" type="submit">Crear cuenta</button>
+    </form>
+
+    <div class="back">
+      ¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a>
+    </div>
+  </div>
+
+  <script>
+    function crearCuenta(e) {
+      e.preventDefault();
+      const chk = document.getElementById('acepto');
+      const err = document.getElementById('error');
+      if (!chk.checked) {
+        err.style.display = 'block';
+        return false;
+      }
+      err.style.display = 'none';
+      // simulamos registro
+      alert('Cuenta creada correctamente. Ahora inicia sesión.');
+      window.location.href = 'login.html';
+      return false;
+    }
+  </script>
+</body>
+</html>

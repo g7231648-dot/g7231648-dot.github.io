@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>VitalTrack – Entrenador</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --sidebar:#131b28;
+      --primary:#28bd86;
+      --bg:#edf0f3;
+      --card:#fff;
+      --text:#1f2933;
+      --muted:#8b95a5;
+    }
+    body.dark {
+      --sidebar:#0f172a;
+      --bg:#0f172a;
+      --card:#111827;
+      --text:#e2e8f0;
+      --muted:#94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: background .2s, color .2s; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 230px; background: var(--sidebar); color: #fff; display:flex; flex-direction:column; }
+    .logo { padding: 16px 16px 10px; display:flex; gap:10px; align-items:center; }
+    .logo-icon { width:30px; height:30px; border-radius:12px; background:linear-gradient(150deg,#28bd86,#9ee7c4); display:grid; place-items:center; }
+    .menu { list-style:none; padding: 10px 8px 0; margin:0; flex:1; }
+    .menu button { width:100%; border:none; background:transparent; color:#c7d0df; display:flex; gap:10px; align-items:center; padding:8px 10px; border-radius: 10px; margin-bottom:4px; cursor:pointer; }
+    .menu button.active { background: rgba(40,189,134,.15); color:#fff; }
+    .content { flex:1; display:flex; flex-direction:column; }
+    .topbar { height:54px; background:var(--card); display:flex; justify-content:space-between; align-items:center; padding:0 16px; border-bottom:1px solid rgba(0,0,0,.03); }
+    body.dark .topbar { border-color: rgba(255,255,255,.02); }
+    .main { flex:1; padding:16px; display:flex; flex-direction:column; gap:16px; overflow-y:auto; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .panel { background:var(--card); border-radius:14px; padding:14px; box-shadow:0 14px 24px rgba(15,23,42,.02); margin-bottom:12px; }
+    body.dark .panel { box-shadow: 0 10px 25px rgba(0,0,0,.22); }
+    .panel-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .btn-primary { background:var(--primary); border:none; color:#fff; padding:5px 10px; border-radius:7px; font-size:.7rem; cursor:pointer; }
+    table { width:100%; border-collapse: collapse; }
+    th, td { padding:6px 4px; font-size:.7rem; }
+    th { text-align:left; color:var(--muted); border-bottom:1px solid rgba(0,0,0,.03); }
+    body.dark th { border-color: rgba(255,255,255,.03); }
+    tr:hover { background:rgba(0,0,0,.015); }
+    body.dark tr:hover { background: rgba(255,255,255,.03); }
+    .status { background:rgba(40,189,134,.12); color:#179167; font-size:.6rem; padding:2px 5px; border-radius:7px; }
+    .status.warn { background:rgba(230,126,34,.12); color:#c06010; }
+    .chat-box { max-height: 180px; overflow-y: auto; }
+    .msg { background:#edf0f3; padding:6px 8px; border-radius:8px; margin-bottom:6px; font-size:.7rem; }
+    body.dark .msg { background: rgba(15,23,42,.5); }
+    .msg.me { background:rgba(40,189,134,.12); }
+    .inline-form { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .inline-form input, .inline-form select { padding:5px 8px; border:1px solid rgba(0,0,0,.05); border-radius:6px; font-size:.7rem; background: rgba(255,255,255,.8); }
+    body.dark .inline-form input, body.dark .inline-form select { background: rgba(15,23,42,.3); border:1px solid rgba(255,255,255,.05); color: inherit; }
+    .switch { display:flex; gap:6px; align-items:center; font-size:.7rem; }
+
+    .charts-grid { display:grid; grid-template-columns: 2fr 1fr; gap:14px; }
+    @media (max-width: 1000px) { .charts-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon"><i class="ri-dumbbell-line" style="color:#fff;"></i></div>
+        <div>
+          <strong>VitalTrack</strong><br>
+          <small style="color:#9fb3cc;">Entrenador</small>
+        </div>
+      </div>
+      <ul class="menu">
+        <li><button class="active" onclick="showSec('dash', this)"><i class="ri-dashboard-line"></i>Dashboard</button></li>
+        <li><button onclick="showSec('clientes', this)"><i class="ri-team-line"></i>Mis clientes</button></li>
+        <li><button onclick="showSec('rutinas', this)"><i class="ri-clipboard-line"></i>Rutinas</button></li>
+        <li><button onclick="showSec('perfil', this)"><i class="ri-user-line"></i>Perfil</button></li>
+        <li><button onclick="showSec('chat', this)"><i class="ri-message-2-line"></i>Chat</button></li>
+        <li><button onclick="location.href='login.html'"><i class="ri-logout-box-r-line"></i>Salir</button></li>
+      </ul>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <h3 style="margin:0; font-size:1rem;">Hola, entrenador 👋</h3>
+        <div>📅 05 nov 2025</div>
+      </header>
+      <main class="main">
+        <!-- DASH -->
+        <section id="dash" class="section active">
+          <div class="charts-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h4 style="margin:0;">Cumplimiento por cliente</h4>
+                <small style="color:var(--muted);">Semana actual</small>
+              </div>
+              <canvas id="chartCumpl" height="130"></canvas>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h4 style="margin:0;">Resumen rápido</h4>
+              </div>
+              <p style="font-size:.7rem;">Clientes totales (vienen de admin): <span id="d-clientes">0</span></p>
+              <p style="font-size:.7rem;">Tus rutinas creadas: <span id="d-rutinas">0</span></p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h4 style="margin:0;">Sesiones últimos 7 días</h4>
+            </div>
+            <canvas id="chartSesiones" height="120"></canvas>
+          </div>
+        </section>
+
+        <!-- CLIENTES -->
+        <section id="clientes" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h4>Mis clientes (registrados por admin)</h4>
+              <small style="color:var(--muted);">solo rol cliente</small>
+            </div>
+            <table>
+              <thead><tr><th>Nombre</th><th>Correo</th><th>Estado</th></tr></thead>
+              <tbody id="t-clientes"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- RUTINAS -->
+        <section id="rutinas" class="section">
+          <div class="panel">
+            <div class="panel-header">
+              <h4>Rutinas creadas por ti</h4>
+            </div>
+            <form class="inline-form" onsubmit="addRoutineTrainer(event)">
+              <input type="text" id="tr-name" placeholder="Nombre rutina" required>
+              <input type="text" id="tr-client" placeholder="Cliente (opcional)">
+              <button class="btn-primary" type="submit">Agregar</button>
+            </form>
+            <table>
+              <thead><tr><th>Rutina</th><th>Cliente</th><th></th></tr></thead>
+              <tbody id="tr-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PERFIL -->
+        <section id="perfil" class="section">
+          <div class="panel">
+            <div class="panel-header"><h4>Perfil del entrenador</h4></div>
+            <div class="inline-form">
+              <input type="text" id="e-name" value="Entrenador Vital" placeholder="Nombre">
+              <input type="email" id="e-mail" value="entrenador@vitaltrack.com" placeholder="Correo">
+            </div>
+            <div class="switch" style="margin-top:10px;">
+              <input type="checkbox" id="dark-toggle" onchange="toggleTheme()">
+              <label for="dark-toggle">Modo oscuro</label>
+            </div>
+            <p style="font-size:.7rem;color:var(--muted);margin-top:12px;">Se guarda en este navegador.</p>
+          </div>
+        </section>
+
+        <!-- CHAT -->
+        <section id="chat" class="section">
+          <div class="panel">
+            <div class="panel-header"><h4>Chat con clientes</h4></div>
+            <div class="chat-box" id="chatBox">
+              <div class="msg">Juan: ¿Cambio el pre-entreno?</div>
+              <div class="msg me">Tú: Sí, uno bajo en azúcar.</div>
+            </div>
+            <form style="display:flex; gap:8px; margin-top:8px;" onsubmit="sendMsg(event)">
+              <input type="text" id="txtChat" placeholder="Escribe..." style="flex:1; padding:6px 8px; border:1px solid rgba(0,0,0,.05); border-radius:6px;">
+              <button class="btn-primary" type="submit">Enviar</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // THEME
+    function applyTheme(){
+      const saved = localStorage.getItem('vt_theme_trainer') || 'light';
+      if (saved === 'dark') {
+        document.body.classList.add('dark');
+        const dt = document.getElementById('dark-toggle');
+        if (dt) dt.checked = true;
+      }
+    }
+    function toggleTheme(){
+      const isDark = document.getElementById('dark-toggle').checked;
+      if (isDark){
+        document.body.classList.add('dark');
+        localStorage.setItem('vt_theme_trainer','dark');
+      } else {
+        document.body.classList.remove('dark');
+        localStorage.setItem('vt_theme_trainer','light');
+      }
+    }
+
+    function showSec(id, btn){
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (id === 'clientes') loadClients();
+      if (id === 'dash') loadDashboard();
+      if (id === 'perfil') {
+        const dt = document.getElementById('dark-toggle');
+        dt.checked = document.body.classList.contains('dark');
+      }
+    }
+
+    function getUsers(){
+      return JSON.parse(localStorage.getItem('vt_users') || '[]');
+    }
+
+    function loadClients(){
+      const tbody = document.getElementById('t-clientes');
+      tbody.innerHTML = '';
+      const users = getUsers().filter(u=>u.role==='cliente');
+      users.forEach(u=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${u.name}</td><td>${u.mail}</td><td><span class="status">Activo</span></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getTrainerRoutines(){
+      return JSON.parse(localStorage.getItem('vt_trainer_routines') || '[]');
+    }
+    function setTrainerRoutines(a){
+      localStorage.setItem('vt_trainer_routines', JSON.stringify(a));
+    }
+
+    function addRoutineTrainer(e){
+      e.preventDefault();
+      const name = document.getElementById('tr-name').value.trim();
+      const client = document.getElementById('tr-client').value.trim();
+      const arr = getTrainerRoutines();
+      arr.push({name, client});
+      setTrainerRoutines(arr);
+      document.getElementById('tr-name').value = '';
+      document.getElementById('tr-client').value = '';
+      renderTrainerRoutines();
+      loadDashboard();
+    }
+
+    function deleteTrainerRoutine(i){
+      const arr = getTrainerRoutines();
+      arr.splice(i,1);
+      setTrainerRoutines(arr);
+      renderTrainerRoutines();
+      loadDashboard();
+    }
+
+    function renderTrainerRoutines(){
+      const tbody = document.getElementById('tr-table');
+      tbody.innerHTML = '';
+      const arr = getTrainerRoutines();
+      arr.forEach((r,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.name}</td><td>${r.client || '-'}</td>
+          <td><button class="btn-primary" style="background:#e74c3c" onclick="deleteTrainerRoutine(${i})">Borrar</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function loadDashboard(){
+      const clientes = getUsers().filter(u=>u.role==='cliente').length;
+      const rut = getTrainerRoutines().length;
+      document.getElementById('d-clientes').textContent = clientes;
+      document.getElementById('d-rutinas').textContent = rut;
+    }
+
+    function sendMsg(e){
+      e.preventDefault();
+      const txt = document.getElementById('txtChat');
+      if (!txt.value.trim()) return;
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'msg me';
+      div.innerText = 'Tú: ' + txt.value;
+      box.appendChild(div);
+      txt.value = '';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Charts
+    function initCharts(){
+      const c1 = document.getElementById('chartCumpl');
+      if (c1) {
+        new Chart(c1, {
+          type: 'bar',
+          data: {
+            labels: ['Juan', 'Carla', 'Mario', 'Luis', 'Ana'],
+            datasets: [{
+              label: '% cumplimiento',
+              data: [92, 58, 80, 70, 65],
+              backgroundColor: ['#28bd86','#28bd86','#28bd86','#28bd86','#28bd86']
+            }]
+          },
+          options: {
+            plugins: { legend: { display:false } },
+            scales: { y: { beginAtZero:true, max:100 } }
+          }
+        });
+      }
+      const c2 = document.getElementById('chartSesiones');
+      if (c2) {
+        new Chart(c2, {
+          type: 'line',
+          data: {
+            labels: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+            datasets: [{
+              label: 'Sesiones',
+              data: [5,7,6,8,9,5,4],
+              borderColor: '#28bd86',
+              backgroundColor: 'rgba(40,189,134,.15)',
+              tension: .35,
+              fill: true
+            }]
+          },
+          options: { plugins: { legend: { display:false } } }
+        });
+      }
+    }
+
+    (function init(){
+      applyTheme();
+      renderTrainerRoutines();
+      loadDashboard();
+      initCharts();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Recuperar contraseña - VitalTrack</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --verde-oscuro: #27ae60;
+    }
+    body {
+      margin: 0;
+      background: #f7f9f9;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+    .box {
+      background: #fff;
+      width: 360px;
+      padding: 24px 26px 30px;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.04);
+      text-align: center;
+    }
+    h2 { margin-bottom: 6px; }
+    p { font-size: .8rem; color: #7f8c8d; }
+    input {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(0,0,0,.06); margin-top: 14px; outline: none;
+    }
+    button {
+      width: 100%; margin-top: 14px; background: var(--verde-oscuro);
+      border: none; color: #fff; padding: 9px 0; border-radius: 8px; cursor: pointer;
+    }
+    .back { margin-top: 12px; font-size: .7rem; }
+    .back a { color: #27ae60; text-decoration: none; }
+    .msg {
+      display: none;
+      margin-top: 12px;
+      background: rgba(39,174,96,.08);
+      border-left: 4px solid #27ae60;
+      padding: 7px 10px;
+      font-size: .7rem;
+      text-align: left;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Recuperar contraseña</h2>
+    <p>Ingresa tu correo y te enviaremos instrucciones.</p>
+    <input type="email" id="correo" placeholder="tu_correo@ejemplo.com" required>
+    <button onclick="enviar()">Enviar enlace</button>
+    <div class="msg" id="msg">Se ha enviado un enlace de recuperación a tu correo (simulado).</div>
+    <div class="back">
+      <a href="login.html">← Volver al login</a>
+    </div>
+  </div>
+
+  <script>
+    function enviar() {
+      const correo = document.getElementById('correo').value;
+      if (correo.trim() === "") return;
+      document.getElementById('msg').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
